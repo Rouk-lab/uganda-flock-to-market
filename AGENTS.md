@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+# AGENTS
+- AI calls go through src/lib/ai/gateway.server.ts (Lovable AI Gateway, Responses API) and are only invoked from createServerFn handlers in src/lib/ai.functions.ts — keeps the key server-side.
+- Money/settlement, voucher redemption and anomaly flags live in Postgres functions/triggers; src/lib/poultry.ts mirrors them for UI estimates and tests.
+- Roles live in public.user_roles; signup may only self-assign farmer or buyer, the first account becomes admin.

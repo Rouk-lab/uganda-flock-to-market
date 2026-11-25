@@ -1,0 +1,67 @@
+import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router";
+import { supabase } from "@/integrations/supabase/client";
+import { useMe, type Role } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
+import { Bird, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
+
+export const Route = createFileRoute("/_authenticated")({
+  ssr: false,
+  beforeLoad: async () => {
+    const { data } = await supabase.auth.getUser();
+    if (!data.user) throw redirect({ to: "/auth" });
+  },
+  component: Shell,
+});
+
+const NAV: { to: "/farm" | "/vet" | "/admin" | "/market" | "/profile"; label: string; icon: typeof Bird; roles: Role[] | null }[] = [
+  { to: "/farm", label: "My farm", icon: Bird, roles: ["farmer"] },
+  { to: "/vet", label: "Vet triage", icon: Stethoscope, roles: ["vet", "admin", "field_officer"] },
+  { to: "/admin", label: "Operations", icon: ShieldCheck, roles: ["admin", "field_officer"] },
+  { to: "/market", label: "Market", icon: Store, roles: ["buyer", "admin"] },
+  { to: "/profile", label: "Profile & KYC", icon: User, roles: null },
+];
+
+function Shell() {
+  const { data: me } = useMe();
+  const items = NAV.filter((n) => !n.roles || (me && me.has(...n.roles)));
+  return (
+    <div className="min-h-screen bg-background md:grid md:grid-cols-[240px_1fr]">
+      <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen">
+        <div className="flex items-center justify-between p-4 md:block">
+          <div className="font-display text-xl font-extrabold">🐓 Rouk Chicken</div>
+          <div className="mt-1 hidden text-xs opacity-70 md:block">
+            {me?.profile?.full_name || me?.user.email}
+            <div className="mt-1 flex flex-wrap gap-1">
+              {me?.roles.map((r) => (
+                <span key={r} className="rounded bg-sidebar-accent px-1.5 py-0.5 uppercase tracking-wide">{r.replace("_", " ")}</span>
+              ))}
+            </div>
+          </div>
+        </div>
+        <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-0">
+          {items.map((n) => (
+            <Link
+              key={n.to}
+              to={n.to}
+              className="flex shrink-0 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium hover:bg-sidebar-accent"
+              activeProps={{ className: "bg-sidebar-accent text-sidebar-primary" }}
+            >
+              <n.icon className="size-4" /> {n.label}
+            </Link>
+          ))}
+          <Button
+            variant="ghost"
+            className="justify-start gap-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground md:mt-4"
+            onClick={() => supabase.auth.signOut()}
+          >
+            <LogOut className="size-4" /> Sign out
+          </Button>
+        </nav>
+      </aside>
+      <main className="min-w-0 p-4 md:p-8">
+        <Outlet />
+      </main>
+    </div>
+  );
+}
+
