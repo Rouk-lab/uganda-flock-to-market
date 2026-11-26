@@ -96,8 +96,8 @@ function BookDialog({ batchId, harvest }: { batchId: string; harvest: string }) 
       <DialogContent>
         <DialogHeader><DialogTitle>Lock off-take contract</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <div className="space-y-1"><Label>Price per kg (UGX)</Label><Input name="price" type="number" defaultValue={9000} min={1} required /></div>
-          <div className="space-y-1"><Label>Pickup date</Label><Input name="date" type="date" defaultValue={harvest} required /></div>
+          <div className="space-y-1"><Label htmlFor="price">Price per kg (UGX)</Label><Input id="price" name="price" type="number" defaultValue={9000} min={1} required /></div>
+          <div className="space-y-1"><Label htmlFor="date">Pickup date</Label><Input id="date" name="date" type="date" defaultValue={harvest} required /></div>
           <Button className="w-full">Confirm booking</Button>
         </form>
       </DialogContent>
@@ -123,8 +123,8 @@ function SettleDialog({ orderId }: { orderId: string }) {
       <DialogContent>
         <DialogHeader><DialogTitle>Pickup weight verification</DialogTitle></DialogHeader>
         <form onSubmit={submit} className="space-y-3">
-          <div className="space-y-1"><Label>Birds collected</Label><Input name="birds" type="number" min={1} required /></div>
-          <div className="space-y-1"><Label>Total live weight (kg)</Label><Input name="kg" type="number" step="0.1" min={0.1} required /></div>
+          <div className="space-y-1"><Label htmlFor="birds">Birds collected</Label><Input id="birds" name="birds" type="number" min={1} required /></div>
+          <div className="space-y-1"><Label htmlFor="kg">Total live weight (kg)</Label><Input id="kg" name="kg" type="number" step="0.1" min={0.1} required /></div>
           <p className="text-xs text-muted-foreground">Outstanding input credit is deducted automatically; the rest goes to the farmer's mobile money wallet.</p>
           <Button className="w-full">Confirm & settle</Button>
         </form>

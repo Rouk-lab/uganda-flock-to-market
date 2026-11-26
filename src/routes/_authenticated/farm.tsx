@@ -208,7 +208,7 @@ function DailyLog({ batch, day }: { batch: Batch; day: number }) {
               <NumField name="water" label="Water (litres)" step="0.1" />
               <NumField name="weight" label="Avg weight (g)" />
             </div>
-            <div className="space-y-1"><Label>Notes</Label><Textarea name="notes" rows={2} /></div>
+            <div className="space-y-1"><Label htmlFor="notes">Notes</Label><Textarea id="notes" name="notes" rows={2} /></div>
             <Button className="w-full">Save log</Button>
           </>
         )}
