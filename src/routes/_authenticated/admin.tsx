@@ -24,16 +24,26 @@ function AdminPage() {
   const { data } = useQuery({
     queryKey: ["admin"],
     queryFn: async () => {
-      const [{ data: farmers }, { data: batches }, { data: fin }, { data: tx }] = await Promise.all([
+      const [{ data: farmers }, { data: batches }, { data: fin }, { data: tx }, { data: roles }] = await Promise.all([
         supabase.from("profiles").select("*").order("created_at", { ascending: false }),
         supabase.from("batches").select("*"),
         supabase.from("financing_accounts").select("*"),
         supabase.from("input_transactions").select("*").eq("farmer_otp_verified", false),
+        supabase.from("user_roles").select("user_id, role"),
       ]);
-      return { farmers: farmers ?? [], batches: batches ?? [], fin: fin ?? [], tx: tx ?? [] };
+      return { farmers: farmers ?? [], batches: batches ?? [], fin: fin ?? [], tx: tx ?? [], roles: roles ?? [] };
     },
   });
-  const d = data ?? { farmers: [], batches: [], fin: [], tx: [] };
+  const d = data ?? { farmers: [], batches: [], fin: [], tx: [], roles: [] };
+  const rolesOf = (id: string) => d.roles.filter((r) => r.user_id === id).map((r) => r.role as string);
+  async function toggleRole(userId: string, role: "vet" | "field_officer", has: boolean) {
+    const { error } = has
+      ? await supabase.from("user_roles").delete().eq("user_id", userId).eq("role", role)
+      : await supabase.from("user_roles").insert({ user_id: userId, role });
+    if (error) { toast.error(error.message); return; }
+    toast.success(has ? `Removed ${role.replace("_", " ")} access` : `Now a ${role.replace("_", " ")} — they'll see their cases next sign-in`);
+    qc.invalidateQueries({ queryKey: ["admin"] });
+  }
   const disbursed = d.fin.reduce((s, f) => s + Number(f.total_disbursed_ugx), 0);
   const repaid = d.fin.reduce((s, f) => s + Number(f.total_repaid_ugx), 0);
 
@@ -65,15 +75,19 @@ function AdminPage() {
         <StatCard label="Recovery rate" value={disbursed ? `${Math.round((repaid / disbursed) * 100)}%` : "—"} />
       </div>
       <section>
-        <h2 className="mb-3 text-xl font-bold">Farmers & KYC</h2>
+        <h2 className="mb-3 text-xl font-bold">People, roles & KYC</h2>
         <div className="divide-y rounded-xl border bg-card">
           {d.farmers.map((f) => (
             <form key={f.id} className="flex flex-wrap items-center justify-between gap-3 p-4 text-sm" onSubmit={(e) => { e.preventDefault(); createBatch(f.id, Number(new FormData(e.currentTarget).get("n"))); }}>
               <div>
                 <div className="font-semibold">{f.full_name || "Unnamed"} <Pill value={f.is_verified ? "RESOLVED" : "PENDING"} /></div>
+                <div className="mt-1 flex flex-wrap gap-1">{rolesOf(f.id).map((r) => <span key={r} className="rounded bg-muted px-1.5 py-0.5 text-xs uppercase">{r.replace("_", " ")}</span>)}</div>
                 <div className="text-muted-foreground">{f.district ?? "—"} · NIN {f.national_id ?? "—"} · MoMo {f.momo_number ?? "—"}</div>
               </div>
               <div className="flex gap-2">
+                {(["vet", "field_officer"] as const).map((r) => { const has = rolesOf(f.id).includes(r); return (
+                  <Button key={r} type="button" size="sm" variant={has ? "secondary" : "outline"} onClick={() => toggleRole(f.id, r, has)}>{has ? "Remove " : "Make "}{r === "vet" ? "vet" : "field officer"}</Button>
+                ); })}
                 {!f.is_verified && <Button type="button" size="sm" variant="outline" onClick={async () => { await supabase.from("profiles").update({ is_verified: true }).eq("id", f.id); qc.invalidateQueries({ queryKey: ["admin"] }); }}>Verify</Button>}
                 <Input name="n" type="number" min={50} defaultValue={500} className="w-24" />
                 <Button size="sm">New batch + credit</Button>

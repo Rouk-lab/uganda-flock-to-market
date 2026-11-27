@@ -10,6 +10,8 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { ugx } from "@/lib/poultry";
 import { useMe } from "@/hooks/use-auth";
+import { DistrictMap, type MapPoint } from "@/components/rouk/district-map";
+import { districtCoords } from "@/lib/districts";
 
 export const Route = createFileRoute("/_authenticated/market")({
   head: () => ({ meta: [{ title: "Market — Rouk Chicken" }, { name: "description", content: "Book harvest-ready flocks and settle on pickup." }, { property: "og:title", content: "Market — Rouk Chicken" }, { property: "og:description", content: "Book harvest-ready flocks and settle on pickup." }] }),
@@ -35,12 +37,23 @@ function MarketPage() {
   const catalog = (data?.batches ?? []).filter((b) => !booked.has(b.id) && (!district || (data?.farmers.get(b.farmer_id)?.district ?? "").toLowerCase().includes(district.toLowerCase())));
   const myOrders = (data?.orders ?? []).filter((o) => o.buyer_id === me?.user.id || me?.has("admin"));
   const isBuyer = me?.has("buyer");
+  const byDistrict = new Map<string, number>();
+  for (const b of (data?.batches ?? []).filter((b) => !booked.has(b.id))) {
+    const dn = data?.farmers.get(b.farmer_id)?.district;
+    if (dn) byDistrict.set(dn, (byDistrict.get(dn) ?? 0) + 1);
+  }
+  const points: MapPoint[] = [...byDistrict].flatMap(([dn, n]) => {
+    const c = districtCoords(dn);
+    return c ? [{ lat: c[0], lng: c[1], count: n, label: `${dn}: ${n} flock${n > 1 ? "s" : ""}`, highlight: district.toLowerCase() === dn.toLowerCase(), onClick: () => setDistrict(dn) }] : [];
+  });
 
   return (
     <div className="space-y-8">
       <PageHeader title="Market off-take" sub="Upcoming flocks by district and harvest date." >
         <Input placeholder="Filter by district" className="w-56" value={district} onChange={(e) => setDistrict(e.target.value)} />
       </PageHeader>
+      <DistrictMap points={points} />
+      <p className="-mt-6 text-xs text-muted-foreground">Tap a district to show only its flocks.{district && <button className="ml-2 underline" onClick={() => setDistrict("")}>Show all</button>}</p>
       <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
         {catalog.map((b) => {
           const f = data?.farmers.get(b.farmer_id);
@@ -113,7 +126,7 @@ function SettleDialog({ orderId }: { orderId: string }) {
     const f = new FormData(e.currentTarget);
     const { data, error } = await supabase.rpc("settle_market_order", { _order_id: orderId, _birds: Number(f.get("birds")), _weight_kg: Number(f.get("kg")) });
     if (error) { toast.error(error.message); return; }
-    toast.success(`Settled. ${ugx(data.net_farmer_payout_ugx)} sent to farmer MoMo (${data.momo_transaction_ref})`);
+    toast.success(`Settled. ${ugx(data.net_farmer_payout_ugx)} payout recorded for farmer (ref ${data.momo_transaction_ref})`);
     setOpen(false);
     qc.invalidateQueries();
   }

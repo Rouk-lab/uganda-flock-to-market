@@ -1,3 +1,5 @@
+import { DistrictMap, type MapPoint } from "@/components/rouk/district-map";
+import { districtCoords } from "@/lib/districts";
 import { createFileRoute } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -66,6 +68,7 @@ function FarmPage() {
         )}
       </PageHeader>
       {batch && <BatchView batch={batch} />}
+      <NearbyBuyers />
     </div>
   );
 }
@@ -427,4 +430,35 @@ function HarvestTab({ batch }: { batch: Batch }) {
       </div>
     </div>
   );
+}
+
+function NearbyBuyers() {
+  const { data: me } = useMe();
+  const { data: buyers = [] } = useQuery({
+    queryKey: ["buyer-locations"],
+    queryFn: async () => (await supabase.rpc("list_buyer_locations")).data ?? [],
+  });
+  const home = districtCoords(me?.profile?.district);
+  const pts = buyers.flatMap((b) => {
+    const c = b.gps_lat != null && b.gps_lng != null ? [Number(b.gps_lat), Number(b.gps_lng)] as [number, number] : districtCoords(b.district);
+    return c ? [{ lat: c[0], lng: c[1], label: `${b.full_name || "Buyer"} · ${b.district ?? ""}`, dist: home ? kmBetween(home, c) : null }] : [];
+  }).sort((a, b) => (a.dist ?? 1e9) - (b.dist ?? 1e9));
+  const points: MapPoint[] = [...pts, ...(home ? [{ lat: home[0], lng: home[1], label: "Your farm", highlight: true }] : [])];
+  return (
+    <section className="mt-10">
+      <h2 className="mb-3 text-xl font-bold">Buyers near you</h2>
+      <DistrictMap points={points} className="h-72 w-full overflow-hidden rounded-xl border" />
+      {!home && <p className="mt-2 text-sm text-muted-foreground">Add your district in Profile to see distances.</p>}
+      <ul className="mt-3 divide-y rounded-xl border bg-card text-sm">
+        {pts.slice(0, 8).map((p, i) => <li key={i} className="flex justify-between p-3"><span>{p.label}</span>{p.dist != null && <span className="text-muted-foreground">{Math.round(p.dist)} km</span>}</li>)}
+        {!pts.length && <li className="p-3 text-muted-foreground">No buyers with a known district yet.</li>}
+      </ul>
+    </section>
+  );
+}
+
+function kmBetween(a: [number, number], b: [number, number]) {
+  const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
+  return 12742 * Math.asin(Math.sqrt(h));
 }
