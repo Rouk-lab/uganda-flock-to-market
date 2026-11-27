@@ -424,6 +424,16 @@ export type Database = {
         Returns: boolean
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
+      list_buyer_locations: {
+        Args: never
+        Returns: {
+          district: string
+          full_name: string
+          gps_lat: number
+          gps_lng: number
+          id: string
+        }[]
+      }
       redeem_voucher: {
         Args: { _otp: string; _tx_id: string }
         Returns: boolean
