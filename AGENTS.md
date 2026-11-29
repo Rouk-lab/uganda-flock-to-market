@@ -33,3 +33,4 @@ use the editor.
 - Money/settlement, voucher redemption and anomaly flags live in Postgres functions/triggers; src/lib/poultry.ts mirrors them for UI estimates and tests.
 - Roles live in public.user_roles; signup may only self-assign farmer or buyer, the first account becomes admin.
 - Loan interest (flat 2% per cycle) is applied in settle_market_order; LOAN_INTEREST_RATE in src/lib/poultry.ts must match it.
+- Case assignment: admins/field officers pick a vet via public.list_vets() (staff-only RPC) on the Vet triage page; vets keep the assigned vet when prescribing.

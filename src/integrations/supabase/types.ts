@@ -434,6 +434,14 @@ export type Database = {
           id: string
         }[]
       }
+      list_vets: {
+        Args: never
+        Returns: {
+          district: string
+          full_name: string
+          id: string
+        }[]
+      }
       redeem_voucher: {
         Args: { _otp: string; _tx_id: string }
         Returns: boolean

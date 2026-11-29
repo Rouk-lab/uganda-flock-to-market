@@ -18,6 +18,13 @@ export const Route = createFileRoute("/_authenticated/vet")({
 const SEV = { CRITICAL: 0, HIGH: 1, MEDIUM: 2, LOW: 3 } as Record<string, number>;
 
 function VetPage() {
+  const { data: me } = useMe();
+  const canAssign = !!me?.has("admin", "field_officer");
+  const { data: vets = [] } = useQuery({
+    queryKey: ["vets"],
+    enabled: !!me,
+    queryFn: async () => (await supabase.rpc("list_vets")).data ?? [],
+  });
   const [showResolved, setShowResolved] = useState(false);
   const { data: tickets = [] } = useQuery({
     queryKey: ["vet-queue"],
@@ -43,7 +50,9 @@ function VetPage() {
         {list.map((t) => (
           <TicketCard key={t.id} t={t}>
             <div className="mt-2 text-xs text-muted-foreground">Batch {t.batches?.batch_code} · {t.batches?.bird_type} · {t.batches?.current_bird_count} birds</div>
-            {t.status !== "RESOLVED" && <VetActions ticketId={t.id} current={t.vet_prescription} />}
+            <div className="mt-1 text-xs">Assigned vet: <span className="font-semibold">{vets.find((v) => v.id === t.assigned_vet_id)?.full_name || (t.assigned_vet_id ? (t.assigned_vet_id === me?.user.id ? "You" : "Assigned") : "Unassigned")}</span></div>
+            {canAssign && t.status !== "RESOLVED" && <AssignVet ticketId={t.id} current={t.assigned_vet_id} vets={vets} />}
+            {t.status !== "RESOLVED" && me?.has("vet", "admin") && <VetActions ticketId={t.id} current={t.vet_prescription} assigned={t.assigned_vet_id} />}
           </TicketCard>
         ))}
         {!list.length && <p className="text-muted-foreground">Nothing here.</p>}
@@ -52,7 +61,26 @@ function VetPage() {
   );
 }
 
-function VetActions({ ticketId, current }: { ticketId: string; current: string | null }) {
+function AssignVet({ ticketId, current, vets }: { ticketId: string; current: string | null; vets: { id: string; full_name: string }[] }) {
+  const qc = useQueryClient();
+  async function assign(vetId: string) {
+    const { error } = await supabase.from("problem_tickets").update({ assigned_vet_id: vetId || null, status: vetId ? "IN_PROGRESS" : "OPEN" }).eq("id", ticketId);
+    if (error) { toast.error(error.message); return; }
+    toast.success(vetId ? "Case assigned" : "Assignment cleared");
+    qc.invalidateQueries({ queryKey: ["vet-queue"] });
+  }
+  return (
+    <label className="mt-2 flex items-center gap-2 text-xs">
+      Assign to
+      <select aria-label="Assign vet" className="rounded-md border bg-background px-2 py-1 text-sm" value={current ?? ""} onChange={(e) => assign(e.target.value)}>
+        <option value="">— choose a vet —</option>
+        {vets.map((v) => <option key={v.id} value={v.id}>{v.full_name || "Unnamed vet"}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function VetActions({ ticketId, current, assigned }: { ticketId: string; current: string | null; assigned: string | null }) {
   const qc = useQueryClient();
   const { data: me } = useMe();
   const [rx, setRx] = useState(current ?? "");
@@ -61,7 +89,7 @@ function VetActions({ ticketId, current }: { ticketId: string; current: string |
     const { error } = await supabase.from("problem_tickets").update({
       vet_prescription: rx || null,
       field_visit_date: visit || null,
-      assigned_vet_id: me?.user.id ?? null,
+      assigned_vet_id: assigned ?? me?.user.id ?? null,
       status: resolve ? "RESOLVED" : "IN_PROGRESS",
       resolved_at: resolve ? new Date().toISOString() : null,
     }).eq("id", ticketId);
