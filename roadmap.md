@@ -3,4 +3,5 @@
 - [x] Admin button to give vet / field officer roles
 - [ ] Real MTN MoMo + Airtel Money payouts — blocked: needs the user's API keys
 - [x] Verify buyer booking -> weigh -> loan deduction -> payout
-- [ ] Real input prices and loan rate — waiting on user's figures
+- [x] Chick price UGX 1,500 + 2% loan interest
+- [ ] Real feed and vaccine prices — waiting on user's figures

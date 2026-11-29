@@ -10,6 +10,14 @@ export function ugx(n: number | null | undefined): string {
   return "UGX " + Math.round(Number(n ?? 0)).toLocaleString("en-UG");
 }
 
+/** Flat loan interest charged once per flock cycle. */
+export const LOAN_INTEREST_RATE = 0.02;
+
+/** Loan plus flat interest, minus what is already repaid. */
+export function loanOwed(disbursed: number, repaid = 0) {
+  return Math.max(0, Math.round(disbursed * (1 + LOAN_INTEREST_RATE)) - repaid);
+}
+
 /** Mirrors the database settlement: loan is deducted first, capped at the gross. */
 export function estimatePayout(weightKg: number, pricePerKg: number, outstandingLoan: number) {
   const gross = Math.round(weightKg * pricePerKg);

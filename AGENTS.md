@@ -32,3 +32,4 @@ use the editor.
 - AI calls go through src/lib/ai/gateway.server.ts (Lovable AI Gateway, Responses API) and are only invoked from createServerFn handlers in src/lib/ai.functions.ts — keeps the key server-side.
 - Money/settlement, voucher redemption and anomaly flags live in Postgres functions/triggers; src/lib/poultry.ts mirrors them for UI estimates and tests.
 - Roles live in public.user_roles; signup may only self-assign farmer or buyer, the first account becomes admin.
+- Loan interest (flat 2% per cycle) is applied in settle_market_order; LOAN_INTEREST_RATE in src/lib/poultry.ts must match it.

@@ -13,7 +13,7 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 const DEFAULT_INPUTS = (n: number) => [
-  { item_type: "DAY_OLD_CHICKS", quantity: n, unit_cost_ugx: 3500 },
+  { item_type: "DAY_OLD_CHICKS", quantity: n, unit_cost_ugx: 1500 },
   { item_type: "STARTER_FEED", quantity: Math.ceil(n / 100), unit_cost_ugx: 145000 },
   { item_type: "GROWER_FEED", quantity: Math.ceil(n / 50), unit_cost_ugx: 140000 },
   { item_type: "VACCINE_MEDS", quantity: 1, unit_cost_ugx: Math.ceil(n * 150) },

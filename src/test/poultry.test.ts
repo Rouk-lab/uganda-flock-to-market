@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batchDay, detectAnomalies, estimatePayout } from "@/lib/poultry";
+import { batchDay, detectAnomalies, estimatePayout, loanOwed } from "@/lib/poultry";
 
 describe("poultry rules", () => {
   it("deducts outstanding input loan from gross before MoMo payout", () => {
@@ -15,6 +15,10 @@ describe("poultry rules", () => {
   it("flags feed intake drop greater than 15% vs baseline", () => {
     expect(detectAnomalies(1000, 0, 84, [100, 100, 100])).toContain("FEED_DROP");
     expect(detectAnomalies(1000, 0, 86, [100, 100, 100])).not.toContain("FEED_DROP");
+  });
+  it("adds 2% interest to the input loan", () => {
+    expect(loanOwed(1_000_000)).toBe(1_020_000);
+    expect(loanOwed(1_000_000, 20_000)).toBe(1_000_000);
   });
   it("counts the start date as day 1", () => {
     expect(batchDay("2026-01-01", new Date(2026, 0, 1))).toBe(1);
