@@ -31,6 +31,8 @@ function AuthPage() {
   const [busy, setBusy] = useState(false);
   const [role, setRole] = useState(buyer ? "buyer" : "farmer");
   const [sent, setSent] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetSent, setResetSent] = useState(false);
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => {
@@ -76,6 +78,18 @@ function AuthPage() {
     else setSent(true);
   }
 
+  async function sendReset(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const email = String(new FormData(e.currentTarget).get("email"));
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(email, {
+      redirectTo: window.location.origin + "/reset-password",
+    });
+    setBusy(false);
+    if (error) toast.error(error.message);
+    else setResetSent(true);
+  }
+
   async function google() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin + "/auth" });
     if (r.error) toast.error(r.error.message ?? "Google sign-in failed");
@@ -97,11 +111,24 @@ function AuthPage() {
               <TabsTrigger value="signup">Create account</TabsTrigger>
             </TabsList>
             <TabsContent value="signin">
-              <form onSubmit={signIn} className="mt-4 space-y-3">
-                <Field name="email" label="Email" type="email" />
-                <Field name="password" label="Password" type="password" />
-                <Button className="w-full" disabled={busy}>Sign in</Button>
-              </form>
+              {resetSent ? (
+                <div className="mt-4 rounded-xl bg-secondary p-4 text-sm">
+                  Check your email for a secure link to choose a new password.
+                </div>
+              ) : resetOpen ? (
+                <form onSubmit={sendReset} className="mt-4 space-y-3">
+                  <Field name="email" label="Account email" type="email" autoComplete="email" />
+                  <Button className="w-full" disabled={busy}>Email password setup link</Button>
+                  <Button type="button" variant="link" className="w-full" onClick={() => setResetOpen(false)}>Back to sign in</Button>
+                </form>
+              ) : (
+                <form onSubmit={signIn} className="mt-4 space-y-3">
+                  <Field name="email" label="Email" type="email" />
+                  <Field name="password" label="Password" type="password" />
+                  <Button className="w-full" disabled={busy}>Sign in</Button>
+                  <Button type="button" variant="link" className="w-full" onClick={() => setResetOpen(true)}>Forgot password?</Button>
+                </form>
+              )}
             </TabsContent>
             <TabsContent value="signup">
               <form onSubmit={signUp} className="mt-4 space-y-3">
