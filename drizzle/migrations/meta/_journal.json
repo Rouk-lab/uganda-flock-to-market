@@ -36,6 +36,13 @@
       "when": 1795971251279,
       "tag": "0004_list_vets",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796029956865,
+      "tag": "0005_daily_briefing_job",
+      "breakpoints": true
     }
   ]
 }

@@ -56,6 +56,72 @@ export type Database = {
         }
         Relationships: []
       }
+      daily_briefing_runs: {
+        Row: {
+          attempts: number
+          briefing_date: string
+          completed_at: string | null
+          created_at: string
+          error_message: string | null
+          id: string
+          lease_expires_at: string | null
+          status: string
+          summary: string | null
+          updated_at: string
+        }
+        Insert: {
+          attempts?: number
+          briefing_date: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lease_expires_at?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Update: {
+          attempts?: number
+          briefing_date?: string
+          completed_at?: string | null
+          created_at?: string
+          error_message?: string | null
+          id?: string
+          lease_expires_at?: string | null
+          status?: string
+          summary?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      daily_briefing_state: {
+        Row: {
+          id: boolean
+          pause_kind: string | null
+          paused_reason: string | null
+          paused_until: string | null
+          recipient_email: string
+          updated_at: string
+        }
+        Insert: {
+          id?: boolean
+          pause_kind?: string | null
+          paused_reason?: string | null
+          paused_until?: string | null
+          recipient_email: string
+          updated_at?: string
+        }
+        Update: {
+          id?: boolean
+          pause_kind?: string | null
+          paused_reason?: string | null
+          paused_until?: string | null
+          recipient_email?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       daily_logs: {
         Row: {
           anomaly_flags: string[]
@@ -204,6 +270,7 @@ export type Database = {
           momo_transaction_ref: string | null
           net_farmer_payout_ugx: number | null
           pickup_date: string
+          settled_at: string | null
           status: string
           total_weight_kg: number | null
         }
@@ -219,6 +286,7 @@ export type Database = {
           momo_transaction_ref?: string | null
           net_farmer_payout_ugx?: number | null
           pickup_date: string
+          settled_at?: string | null
           status?: string
           total_weight_kg?: number | null
         }
@@ -234,6 +302,7 @@ export type Database = {
           momo_transaction_ref?: string | null
           net_farmer_payout_ugx?: number | null
           pickup_date?: string
+          settled_at?: string | null
           status?: string
           total_weight_kg?: number | null
         }
@@ -415,7 +484,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      acquire_daily_briefing: {
+        Args: { _briefing_date: string }
+        Returns: {
+          acquired: boolean
+          run_id: string
+          run_status: string
+        }[]
+      }
       can_access_batch: { Args: { _batch_id: string }; Returns: boolean }
+      daily_briefing_metrics: {
+        Args: { _end: string; _start: string }
+        Returns: Json
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -460,6 +541,7 @@ export type Database = {
           momo_transaction_ref: string | null
           net_farmer_payout_ugx: number | null
           pickup_date: string
+          settled_at: string | null
           status: string
           total_weight_kg: number | null
         }

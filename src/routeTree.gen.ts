@@ -19,6 +19,7 @@ import { Route as AuthenticatedFarmRouteImport } from './routes/_authenticated/f
 import { Route as AuthenticatedMarketRouteImport } from './routes/_authenticated/market'
 import { Route as AuthenticatedProfileRouteImport } from './routes/_authenticated/profile'
 import { Route as AuthenticatedVetRouteImport } from './routes/_authenticated/vet'
+import { Route as ApiPublicJobsDailyBriefingRouteImport } from './routes/api/public/jobs/daily-briefing'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -69,6 +70,12 @@ const AuthenticatedVetRoute = AuthenticatedVetRouteImport.update({
   path: '/vet',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicJobsDailyBriefingRoute =
+  ApiPublicJobsDailyBriefingRouteImport.update({
+    id: '/api/public/jobs/daily-briefing',
+    path: '/api/public/jobs/daily-briefing',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/market': typeof AuthenticatedMarketRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/vet': typeof AuthenticatedVetRoute
+  '/api/public/jobs/daily-briefing': typeof ApiPublicJobsDailyBriefingRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/market': typeof AuthenticatedMarketRoute
   '/profile': typeof AuthenticatedProfileRoute
   '/vet': typeof AuthenticatedVetRoute
+  '/api/public/jobs/daily-briefing': typeof ApiPublicJobsDailyBriefingRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/_authenticated/market': typeof AuthenticatedMarketRoute
   '/_authenticated/profile': typeof AuthenticatedProfileRoute
   '/_authenticated/vet': typeof AuthenticatedVetRoute
+  '/api/public/jobs/daily-briefing': typeof ApiPublicJobsDailyBriefingRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/vet'
+    | '/api/public/jobs/daily-briefing'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/market'
     | '/profile'
     | '/vet'
+    | '/api/public/jobs/daily-briefing'
   id:
     | '__root__'
     | '/'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/_authenticated/market'
     | '/_authenticated/profile'
     | '/_authenticated/vet'
+    | '/api/public/jobs/daily-briefing'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -147,6 +160,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiPublicJobsDailyBriefingRoute: typeof ApiPublicJobsDailyBriefingRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -221,6 +235,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedVetRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/jobs/daily-briefing': {
+      id: '/api/public/jobs/daily-briefing'
+      path: '/api/public/jobs/daily-briefing'
+      fullPath: '/api/public/jobs/daily-briefing'
+      preLoaderRoute: typeof ApiPublicJobsDailyBriefingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -250,6 +271,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiPublicJobsDailyBriefingRoute: ApiPublicJobsDailyBriefingRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
