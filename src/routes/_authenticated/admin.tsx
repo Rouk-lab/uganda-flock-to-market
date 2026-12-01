@@ -24,17 +24,19 @@ function AdminPage() {
   const { data } = useQuery({
     queryKey: ["admin"],
     queryFn: async () => {
-      const [{ data: farmers }, { data: batches }, { data: fin }, { data: tx }, { data: roles }] = await Promise.all([
+      const [{ data: farmers }, { data: batches }, { data: fin }, { data: tx }, { data: roles }, { data: briefingState }, { data: latestBriefing }] = await Promise.all([
         supabase.from("profiles").select("*").order("created_at", { ascending: false }),
         supabase.from("batches").select("*"),
         supabase.from("financing_accounts").select("*"),
         supabase.from("input_transactions").select("*").eq("farmer_otp_verified", false),
         supabase.from("user_roles").select("user_id, role"),
+        supabase.from("daily_briefing_state").select("*").single(),
+        supabase.from("daily_briefing_runs").select("*").order("created_at", { ascending: false }).limit(1).maybeSingle(),
       ]);
-      return { farmers: farmers ?? [], batches: batches ?? [], fin: fin ?? [], tx: tx ?? [], roles: roles ?? [] };
+      return { farmers: farmers ?? [], batches: batches ?? [], fin: fin ?? [], tx: tx ?? [], roles: roles ?? [], briefingState, latestBriefing };
     },
   });
-  const d = data ?? { farmers: [], batches: [], fin: [], tx: [], roles: [] };
+  const d = data ?? { farmers: [], batches: [], fin: [], tx: [], roles: [], briefingState: null, latestBriefing: null };
   const rolesOf = (id: string) => d.roles.filter((r) => r.user_id === id).map((r) => r.role as string);
   async function toggleRole(userId: string, role: "vet" | "field_officer", has: boolean) {
     const { error } = has
@@ -74,6 +76,17 @@ function AdminPage() {
         <StatCard label="Credit disbursed" value={ugx(disbursed)} />
         <StatCard label="Recovery rate" value={disbursed ? `${Math.round((repaid / disbursed) * 100)}%` : "—"} />
       </div>
+      <section className="rounded-xl border bg-card p-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-bold">Daily AI briefing</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Every morning at 6:00 AM Uganda time · {d.briefingState?.recipient_email ?? "Owner email"}</p>
+          </div>
+          <Pill value={d.briefingState?.paused_reason ? "PENDING" : "RESOLVED"} />
+        </div>
+        {d.briefingState?.paused_reason && <p className="mt-3 rounded-lg bg-secondary p-3 text-sm">Paused: {d.briefingState.paused_reason}</p>}
+        {d.latestBriefing && <p className="mt-3 text-sm text-muted-foreground">Latest briefing: {d.latestBriefing.briefing_date} · {d.latestBriefing.status.toLowerCase()}</p>}
+      </section>
       <section>
         <h2 className="mb-3 text-xl font-bold">People, roles & KYC</h2>
         <div className="divide-y rounded-xl border bg-card">

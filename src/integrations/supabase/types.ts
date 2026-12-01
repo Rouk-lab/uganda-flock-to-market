@@ -28,6 +28,7 @@ export type Database = {
           start_date: string
           status: string
         }
+        ComputedFields: never
         Insert: {
           ai_yield_prediction?: string | null
           batch_code?: string
@@ -69,6 +70,7 @@ export type Database = {
           summary: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           briefing_date: string
@@ -104,6 +106,7 @@ export type Database = {
           recipient_email: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           id?: boolean
           pause_kind?: string | null
@@ -136,6 +139,7 @@ export type Database = {
           notes: string | null
           water_intake_liters: number | null
         }
+        ComputedFields: never
         Insert: {
           anomaly_flags?: string[]
           avg_weight_grams?: number | null
@@ -183,6 +187,7 @@ export type Database = {
           total_disbursed_ugx: number
           total_repaid_ugx: number
         }
+        ComputedFields: never
         Insert: {
           batch_id: string
           created_at?: string
@@ -225,6 +230,7 @@ export type Database = {
           unit_cost_ugx: number
           voucher_otp: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           farmer_otp_verified?: boolean
@@ -232,7 +238,7 @@ export type Database = {
           id?: string
           item_type: string
           quantity: number
-          total_cost_ugx?: number | null
+          total_cost_ugx?: never
           unit_cost_ugx: number
           voucher_otp?: string
         }
@@ -243,7 +249,7 @@ export type Database = {
           id?: string
           item_type?: string
           quantity?: number
-          total_cost_ugx?: number | null
+          total_cost_ugx?: never
           unit_cost_ugx?: number
           voucher_otp?: string
         }
@@ -274,6 +280,7 @@ export type Database = {
           status: string
           total_weight_kg: number | null
         }
+        ComputedFields: never
         Insert: {
           actual_birds_collected?: number | null
           agreed_price_per_kg_ugx: number
@@ -326,7 +333,7 @@ export type Database = {
           created_at: string
           field_visit_date: string | null
           id: string
-          media_urls: Json
+          media_urls: NonNullable<Json>
           reported_by: string
           resolved_at: string | null
           severity: string
@@ -334,6 +341,7 @@ export type Database = {
           symptoms: string
           vet_prescription: string | null
         }
+        ComputedFields: never
         Insert: {
           ai_diagnosis_summary?: string | null
           ai_first_aid?: string | null
@@ -343,7 +351,7 @@ export type Database = {
           created_at?: string
           field_visit_date?: string | null
           id?: string
-          media_urls?: Json
+          media_urls?: NonNullable<Json>
           reported_by: string
           resolved_at?: string | null
           severity?: string
@@ -360,7 +368,7 @@ export type Database = {
           created_at?: string
           field_visit_date?: string | null
           id?: string
-          media_urls?: Json
+          media_urls?: NonNullable<Json>
           reported_by?: string
           resolved_at?: string | null
           severity?: string
@@ -393,6 +401,7 @@ export type Database = {
           phone_number: string | null
           village: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           district?: string | null
@@ -429,6 +438,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
@@ -451,6 +461,7 @@ export type Database = {
           scheduled_date: string
           vaccine_name: string
         }
+        ComputedFields: never
         Insert: {
           administration_method: string
           batch_id: string
@@ -506,7 +517,7 @@ export type Database = {
       }
       is_staff: { Args: { _user_id: string }; Returns: boolean }
       list_buyer_locations: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           district: string
           full_name: string
@@ -516,7 +527,7 @@ export type Database = {
         }[]
       }
       list_vets: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           district: string
           full_name: string

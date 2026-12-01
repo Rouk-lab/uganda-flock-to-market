@@ -43,6 +43,13 @@
       "when": 1796029956865,
       "tag": "0005_daily_briefing_job",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796127745789,
+      "tag": "0006_optimize_briefing_policies",
+      "breakpoints": true
     }
   ]
 }

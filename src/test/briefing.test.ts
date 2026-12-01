@@ -2,8 +2,8 @@ import { describe, expect, it } from "vitest";
 import { ugandaBriefingWindow } from "@/lib/briefing";
 
 describe("Daily briefing window", () => {
-  it("uses the previous Uganda calendar day at the 7:00 AM run time", () => {
-    const result = ugandaBriefingWindow(new Date("2026-12-01T04:00:00.000Z"));
+  it("uses the previous Uganda calendar day at the 6:00 AM run time", () => {
+    const result = ugandaBriefingWindow(new Date("2026-12-01T03:00:00.000Z"));
 
     expect(result).toEqual({
       briefingDate: "2026-11-30",

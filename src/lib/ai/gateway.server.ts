@@ -5,7 +5,7 @@ import {
   PaymentRequiredError,
   PermissionDeniedError,
   RateLimitError,
-  generateResponse,
+  streamResponse,
 } from "@lovable.dev/ai-gateway";
 import type { z } from "zod";
 import { briefingResultSchema, type BriefingMetrics } from "@/lib/briefing";
@@ -75,7 +75,7 @@ export async function generateStructured<T>(opts: {
 
 /** Writes the owner briefing with the typed AI Gateway SDK. */
 export async function generateOwnerBriefing(metrics: BriefingMetrics, briefingDate: string) {
-  const response = await generateResponse({
+  const stream = await streamResponse({
     model: "openai/gpt-6-astra",
     instructions:
       "You write Rouk Chicken's concise morning operations briefing for the business owner in Uganda. Use only the supplied figures. Summarize yesterday's settled sales, new bookings and current open tasks in plain English. Highlight urgent vet cases, pending voucher releases and at-risk flocks. Never invent activity or claim money was transferred. Return a short email subject, a summary of at most 130 words, and up to three concrete priorities for today.",
@@ -100,19 +100,14 @@ export async function generateOwnerBriefing(metrics: BriefingMetrics, briefingDa
     reasoning: { effort: "low" },
     max_output_tokens: 700,
   });
-  if (response.status === "failed" || response.status === "incomplete") {
-    throw new Error("The AI briefing did not complete.");
+  let text = "";
+  let refused = false;
+  for await (const event of stream) {
+    if (event.type === "response.output_text.delta") text += event.delta;
+    if (event.type === "response.refusal.done") refused = true;
   }
-  const refused = response.output.some(
-    (item) => item.type === "message" && item.content.some((part) => part.type === "refusal"),
-  );
   if (refused) throw new Error("The AI declined to write this briefing.");
-  const text = response.output
-    .flatMap((item) => (item.type === "message" ? item.content : []))
-    .flatMap((part) => (part.type === "output_text" ? [part.text] : []))
-    .join("\n")
-    .trim();
-  if (!text) throw new Error("The AI returned an empty briefing.");
+  if (!text.trim()) throw new Error("The AI returned an empty briefing.");
   return briefingResultSchema.parse(JSON.parse(text));
 }
 
