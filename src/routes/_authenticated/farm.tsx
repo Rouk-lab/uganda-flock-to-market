@@ -466,7 +466,7 @@ function kmBetween(a: [number, number], b: [number, number]) {
 }
 
 const REPAY_CHANNELS = [
-  { name: "MTN Mobile Money", number: "+256 755 963 466", steps: "Dial *165# → Payments → enter the number below" },
+  { name: "MTN Mobile Money", number: "+256 785 728 357", steps: "Dial *165# → Payments → enter the number below" },
   { name: "Airtel Money", number: "+256 755 963 466", steps: "Dial *185# → Payments → enter the number below" },
 ];
 
