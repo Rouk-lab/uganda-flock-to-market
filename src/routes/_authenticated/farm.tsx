@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { AlertTriangle, Camera, Sparkles, Syringe } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { submitProblemReport, predictHarvestYield } from "@/lib/ai.functions";
-import { batchDay, CYCLE_DAYS, estimatePayout, ITEM_LABELS, ugx } from "@/lib/poultry";
+import { batchDay, CYCLE_DAYS, estimatePayout, ITEM_LABELS, loanOwed, ugx } from "@/lib/poultry";
 import { Pill, PageHeader, StatCard } from "@/components/rouk/badges";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -345,7 +345,8 @@ function CreditLedger({ batchId }: { batchId: string }) {
       const { data: acc } = await supabase.from("financing_accounts").select("*").eq("batch_id", batchId).maybeSingle();
       if (!acc) return null;
       const { data: tx } = await supabase.from("input_transactions").select("*").eq("financing_id", acc.id).order("created_at");
-      return { acc, tx: tx ?? [] };
+      const { data: b } = await supabase.from("batches").select("batch_code").eq("id", batchId).maybeSingle();
+      return { acc, tx: tx ?? [], code: b?.batch_code ?? "" };
     },
   });
   if (!data) return <p className="text-muted-foreground">No input financing on this batch.</p>;
@@ -359,6 +360,7 @@ function CreditLedger({ batchId }: { batchId: string }) {
         <StatCard label="Repaid" value={ugx(acc.total_repaid_ugx)} />
         <StatCard label="Projected loan" value={ugx(projected - Number(acc.total_repaid_ugx))} />
       </div>
+      <RepayLoan owed={loanOwed(Number(acc.total_disbursed_ugx), Number(acc.total_repaid_ugx))} reference={data.code} />
       <div className="divide-y rounded-xl border bg-card">
         {tx.map((t) => (
           <div key={t.id} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm">
@@ -461,4 +463,31 @@ function kmBetween(a: [number, number], b: [number, number]) {
   const r = Math.PI / 180, dLat = (b[0] - a[0]) * r, dLng = (b[1] - a[1]) * r;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * r) * Math.cos(b[0] * r) * Math.sin(dLng / 2) ** 2;
   return 12742 * Math.asin(Math.sqrt(h));
+}
+
+const REPAY_CHANNELS = [
+  { name: "MTN Mobile Money", number: "To be confirmed", steps: "Dial *165# → Payments → enter the number below" },
+  { name: "Airtel Money", number: "To be confirmed", steps: "Dial *185# → Payments → enter the number below" },
+];
+
+function RepayLoan({ owed, reference }: { owed: number; reference: string }) {
+  if (owed <= 0) return <p className="rounded-xl border bg-card p-4 text-sm">Your input loan is fully repaid. Thank you!</p>;
+  return (
+    <section className="rounded-xl border bg-card p-4">
+      <h3 className="text-lg font-bold">Repay your loan</h3>
+      <p className="mt-1 text-sm text-muted-foreground">
+        You owe <span className="font-semibold text-foreground">{ugx(owed)}</span> including 2% interest. Pay any amount early, or it is taken from your sale when buyers collect your birds.
+      </p>
+      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        {REPAY_CHANNELS.map((c) => (
+          <div key={c.name} className="rounded-lg bg-secondary p-3 text-sm">
+            <div className="font-semibold">{c.name}</div>
+            <div className="text-muted-foreground">{c.steps}</div>
+            <div className="mt-1">Pay to: <span className="font-mono font-bold">{c.number}</span></div>
+          </div>
+        ))}
+      </div>
+      <p className="mt-3 text-sm">Use your batch code <span className="rounded bg-accent px-2 py-0.5 font-mono font-bold text-accent-foreground">{reference || "—"}</span> as the reference, then show the payment message to your field officer so it can be recorded.</p>
+    </section>
+  );
 }
