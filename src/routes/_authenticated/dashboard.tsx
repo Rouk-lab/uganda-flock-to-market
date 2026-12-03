@@ -9,6 +9,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 function Dash() {
   const { data: me, isLoading } = useMe();
   if (isLoading || !me) return <div className="text-muted-foreground">Loading…</div>;
+  if (me.has("buyer") && !me.has("admin")) return <Navigate to="/market" />;
   if (me.has("admin", "field_officer")) return <Navigate to="/admin" />;
   if (me.has("vet")) return <Navigate to="/vet" />;
   if (me.has("buyer")) return <Navigate to="/market" />;

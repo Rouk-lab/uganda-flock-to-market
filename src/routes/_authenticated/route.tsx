@@ -23,7 +23,10 @@ const NAV: { to: "/farm" | "/vet" | "/admin" | "/market" | "/profile"; label: st
 
 function Shell() {
   const { data: me } = useMe();
-  const items = NAV.filter((n) => !n.roles || (me && me.has(...n.roles)));
+  const buyerOnly = !!me && me.has("buyer") && !me.has("admin");
+  const items = NAV.filter((n) =>
+    buyerOnly ? n.to === "/market" || n.to === "/profile" : !n.roles || (me && me.has(...n.roles)),
+  );
   return (
     <div className="min-h-screen bg-background md:grid md:grid-cols-[240px_1fr]">
       <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen">
