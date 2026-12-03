@@ -34,3 +34,4 @@ use the editor.
 - Roles live in public.user_roles; signup may only self-assign farmer or buyer, the first account becomes admin.
 - Loan interest (flat 2% per cycle) is applied in settle_market_order; LOAN_INTEREST_RATE in src/lib/poultry.ts must match it.
 - Case assignment: admins/field officers pick a vet via public.list_vets() (staff-only RPC) on the Vet triage page; vets keep the assigned vet when prescribing.
+- Flock planner page (/planner) mirrors broiler_profit_calculator.xlsx via src/lib/planner.ts — keeps the math testable.

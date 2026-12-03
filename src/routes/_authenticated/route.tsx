@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router"
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, type Role } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Bird, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
+import { Bird, Calculator, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -13,8 +13,9 @@ export const Route = createFileRoute("/_authenticated")({
   component: Shell,
 });
 
-const NAV: { to: "/farm" | "/vet" | "/admin" | "/market" | "/profile"; label: string; icon: typeof Bird; roles: Role[] | null }[] = [
+const NAV: { to: "/farm" | "/planner" | "/vet" | "/admin" | "/market" | "/profile"; label: string; icon: typeof Bird; roles: Role[] | null }[] = [
   { to: "/farm", label: "My farm", icon: Bird, roles: ["farmer"] },
+  { to: "/planner", label: "Flock planner", icon: Calculator, roles: ["farmer", "admin", "field_officer"] },
   { to: "/vet", label: "Vet triage", icon: Stethoscope, roles: ["vet", "admin", "field_officer"] },
   { to: "/admin", label: "Operations", icon: ShieldCheck, roles: ["admin", "field_officer"] },
   { to: "/market", label: "Market", icon: Store, roles: ["buyer", "admin"] },
