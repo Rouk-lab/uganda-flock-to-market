@@ -80,44 +80,43 @@
 
 :root {
   --radius: 0.5rem;
-  /* Palette taken from the Rouk Chicken logo:
-     red oklch(0.53 0.20 27) and gold oklch(0.78 0.16 84). */
+  /* Brand colours chosen by the owner: #D32F2F red, #FFB300 gold, #43A047 green. */
   --background: oklch(0.958 0.028 83);
   --foreground: oklch(0.28 0.045 30);
   --card: oklch(0.988 0.012 85);
   --card-foreground: oklch(0.28 0.045 30);
   --popover: oklch(0.988 0.012 85);
   --popover-foreground: oklch(0.28 0.045 30);
-  --primary: oklch(0.53 0.2 27);
+  --primary: oklch(0.568 0.2 26.4);
   --primary-foreground: oklch(0.98 0.015 85);
   --secondary: oklch(0.908 0.045 83);
   --secondary-foreground: oklch(0.32 0.05 30);
   --muted: oklch(0.925 0.028 83);
   --muted-foreground: oklch(0.52 0.035 45);
-  --accent: oklch(0.78 0.157 84);
+  --accent: oklch(0.818 0.171 77.9);
   --accent-foreground: oklch(0.28 0.05 30);
-  --destructive: oklch(0.48 0.19 25);
+  --destructive: oklch(0.568 0.2 26.4);
   --destructive-foreground: oklch(0.98 0.015 85);
-  --warning: oklch(0.72 0.16 70);
-  --warning-foreground: oklch(0.25 0.05 30);
-  --success: oklch(0.55 0.12 140);
+  --warning: oklch(0.818 0.171 77.9);
+  --warning-foreground: oklch(0.28 0.05 30);
+  --success: oklch(0.629 0.154 144.2);
   --success-foreground: oklch(0.98 0.015 85);
   --border: oklch(0.86 0.045 80);
   --input: oklch(0.86 0.045 80);
-  --ring: oklch(0.53 0.2 27);
-  --chart-1: oklch(0.53 0.2 27);
-  --chart-2: oklch(0.78 0.157 84);
+  --ring: oklch(0.568 0.2 26.4);
+  --chart-1: oklch(0.568 0.2 26.4);
+  --chart-2: oklch(0.818 0.171 77.9);
   --chart-3: oklch(0.6 0.14 55);
-  --chart-4: oklch(0.55 0.1 140);
+  --chart-4: oklch(0.629 0.154 144.2);
   --chart-5: oklch(0.68 0.1 90);
   --sidebar: oklch(0.3 0.09 25);
   --sidebar-foreground: oklch(0.95 0.025 85);
-  --sidebar-primary: oklch(0.78 0.157 84);
+  --sidebar-primary: oklch(0.818 0.171 77.9);
   --sidebar-primary-foreground: oklch(0.28 0.05 30);
   --sidebar-accent: oklch(0.37 0.08 25);
   --sidebar-accent-foreground: oklch(0.96 0.02 85);
   --sidebar-border: oklch(0.42 0.07 25);
-  --sidebar-ring: oklch(0.78 0.157 84);
+  --sidebar-ring: oklch(0.818 0.171 77.9);
 }
 
 .dark {
@@ -128,36 +127,36 @@
   --card-foreground: oklch(0.95 0.02 85);
   --popover: oklch(0.25 0.035 30);
   --popover-foreground: oklch(0.95 0.02 85);
-  --primary: oklch(0.62 0.19 27);
+  --primary: oklch(0.63 0.19 26.4);
   --primary-foreground: oklch(0.98 0.015 85);
   --secondary: oklch(0.3 0.035 30);
   --secondary-foreground: oklch(0.95 0.02 85);
   --muted: oklch(0.3 0.035 30);
   --muted-foreground: oklch(0.74 0.03 70);
-  --accent: oklch(0.78 0.15 84);
+  --accent: oklch(0.818 0.171 77.9);
   --accent-foreground: oklch(0.25 0.05 30);
-  --destructive: oklch(0.6 0.19 25);
+  --destructive: oklch(0.63 0.19 26.4);
   --destructive-foreground: oklch(0.98 0.015 85);
-  --warning: oklch(0.75 0.15 70);
+  --warning: oklch(0.818 0.171 77.9);
   --warning-foreground: oklch(0.22 0.04 30);
-  --success: oklch(0.65 0.12 140);
+  --success: oklch(0.629 0.154 144.2);
   --success-foreground: oklch(0.18 0.03 140);
   --border: oklch(1 0 0 / 12%);
   --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.62 0.19 27);
-  --chart-1: oklch(0.62 0.19 27);
-  --chart-2: oklch(0.78 0.15 84);
+  --ring: oklch(0.63 0.19 26.4);
+  --chart-1: oklch(0.63 0.19 26.4);
+  --chart-2: oklch(0.818 0.171 77.9);
   --chart-3: oklch(0.66 0.14 55);
-  --chart-4: oklch(0.65 0.1 140);
+  --chart-4: oklch(0.68 0.15 144.2);
   --chart-5: oklch(0.72 0.1 90);
   --sidebar: oklch(0.22 0.05 25);
   --sidebar-foreground: oklch(0.95 0.025 85);
-  --sidebar-primary: oklch(0.78 0.15 84);
+  --sidebar-primary: oklch(0.818 0.171 77.9);
   --sidebar-primary-foreground: oklch(0.25 0.05 30);
   --sidebar-accent: oklch(0.3 0.06 25);
   --sidebar-accent-foreground: oklch(0.96 0.02 85);
   --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.78 0.15 84);
+  --sidebar-ring: oklch(0.818 0.171 77.9);
 }
 
 @layer base {
