@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Bird, Stethoscope, Wallet, Truck } from "lucide-react";
 import logoAsset from "@/assets/rouk-logo.png.asset.json";
+import { SLOGAN } from "@/lib/brand";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -46,7 +47,8 @@ function Landing() {
           <h1 className="font-display text-5xl font-extrabold leading-[1.02] text-foreground md:text-7xl">
             From day-old chick to <span className="text-primary">MoMo payout</span>.
           </h1>
-          <p className="mt-6 max-w-xl text-lg text-muted-foreground">
+          <p className="mt-5 font-display text-xl italic text-primary md:text-2xl">{SLOGAN}</p>
+          <p className="mt-4 max-w-xl text-lg text-muted-foreground">
             One platform for farmers, vets, field officers and buyers. Finance inputs, track every flock to harvest,
             catch disease early with AI triage, and settle sales automatically.
           </p>
@@ -86,6 +88,13 @@ function Landing() {
           ))}
         </div>
       </section>
+
+      <footer className="border-t bg-secondary px-6 py-8">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3">
+          <img src={logoAsset.url} alt="Rouk Chicken" className="h-7 w-auto" />
+          <p className="font-display text-sm italic text-secondary-foreground md:text-base">{SLOGAN}</p>
+        </div>
+      </footer>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useMe, type Role } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Bird, Calculator, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
 import logoAsset from "@/assets/rouk-logo.png.asset.json";
+import { SLOGAN } from "@/lib/brand";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -38,6 +39,7 @@ function Shell() {
             alt="Rouk Chicken"
             className="h-8 w-auto md:h-auto md:w-full"
           />
+          <p className="mt-1 hidden font-display text-xs italic text-muted-foreground md:block">{SLOGAN}</p>
         </div>
         <div className="hidden px-4 pt-3 text-xs opacity-70 md:block">
           {me?.profile?.full_name || me?.user.email}
