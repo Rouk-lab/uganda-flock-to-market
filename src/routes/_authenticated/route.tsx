@@ -3,6 +3,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { useMe, type Role } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Bird, Calculator, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
+import logoAsset from "@/assets/rouk-logo.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -31,15 +32,19 @@ function Shell() {
   return (
     <div className="min-h-screen bg-background md:grid md:grid-cols-[240px_1fr]">
       <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen">
-        <div className="flex items-center justify-between p-4 md:block">
-          <div className="font-display text-xl font-extrabold">🐓 Rouk Chicken</div>
-          <div className="mt-1 hidden text-xs opacity-70 md:block">
-            {me?.profile?.full_name || me?.user.email}
-            <div className="mt-1 flex flex-wrap gap-1">
-              {me?.roles.map((r) => (
-                <span key={r} className="rounded bg-sidebar-accent px-1.5 py-0.5 uppercase tracking-wide">{r.replace("_", " ")}</span>
-              ))}
-            </div>
+        <div className="border-b-2 border-accent bg-background px-4 py-4">
+          <img
+            src={logoAsset.url}
+            alt="Rouk Chicken"
+            className="h-8 w-auto md:h-auto md:w-full"
+          />
+        </div>
+        <div className="hidden px-4 pt-3 text-xs opacity-70 md:block">
+          {me?.profile?.full_name || me?.user.email}
+          <div className="mt-1 flex flex-wrap gap-1">
+            {me?.roles.map((r) => (
+              <span key={r} className="rounded bg-sidebar-accent px-1.5 py-0.5 uppercase tracking-wide">{r.replace("_", " ")}</span>
+            ))}
           </div>
         </div>
         <nav className="flex gap-1 overflow-x-auto px-2 pb-2 md:flex-col md:pb-0">

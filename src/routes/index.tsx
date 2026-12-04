@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Bird, Stethoscope, Wallet, Truck } from "lucide-react";
+import logoAsset from "@/assets/rouk-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -31,10 +32,7 @@ function Landing() {
   return (
     <div className="min-h-screen bg-background">
       <header className="mx-auto flex max-w-6xl items-center justify-between px-6 py-5">
-        <div className="flex items-center gap-2 font-display text-xl font-extrabold text-primary">
-          <span className="grid size-9 place-items-center rounded-full bg-accent text-accent-foreground">🐓</span>
-          Rouk Chicken
-        </div>
+        <img src={logoAsset.url} alt="Rouk Chicken" className="h-9 w-auto md:h-10" />
         <Button asChild variant="outline">
           <Link to="/auth">Sign in</Link>
         </Button>

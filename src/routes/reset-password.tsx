@@ -5,6 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import logoAsset from "@/assets/rouk-logo.png.asset.json";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -66,6 +67,7 @@ function ResetPasswordPage() {
   return (
     <div className="grid min-h-screen place-items-center bg-background px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border bg-card p-6 shadow-sm">
+        <img src={logoAsset.url} alt="Rouk Chicken" className="mb-4 h-8 w-auto" />
         <h1 className="font-display text-3xl font-extrabold text-primary">Choose your password</h1>
         {checking ? (
           <p className="mt-4 text-sm text-muted-foreground">Checking your setup link…</p>
