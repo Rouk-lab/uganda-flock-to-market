@@ -7,3 +7,4 @@
 - [x] Verify buyer booking -> weigh -> loan deduction -> payout
 - [x] Chick price UGX 1,500 + 2% loan interest
 - [ ] Real feed and vaccine prices — waiting on user's figures
+- [ ] Flock planner: make the diagonal "stick" — confirm what the owner means
