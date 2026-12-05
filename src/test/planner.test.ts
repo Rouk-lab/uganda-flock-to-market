@@ -10,3 +10,11 @@ describe("flock planner", () => {
     expect(r.retail.profit).toBeCloseTo(2_969_000);
   });
 });
+
+import { costCurve as _cc, planFlock as _pf } from "@/lib/planner";
+test("cost curve ends at the planner's total expenses", () => {
+  const i = { chicks: 500, chickPrice: 1500, feedKg: 1630, feedPrice: 1200, vaccinePerBird: 500, utilities: 300000, labour: 300000, transport: 100000, mortality: 0.05, wholesale: 12000, retail: 15000 };
+  const c = _cc(i);
+  expect(c.at(-1)!.cost).toBe(_pf(i).total);
+  expect(c.every((p, n) => n === 0 || p.cost > c[n - 1]!.cost)).toBe(true);
+});

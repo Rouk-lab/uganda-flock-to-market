@@ -29,3 +29,24 @@ export const FEED_WEEKS = [
   { week: "4", days: "22–28", type: "Grower", perBird: "120–150 g", per500Day: "about 71 kg", per500Week: "about 500 kg", weight: "1.3–1.6 kg" },
   { week: "5", days: "29–35", type: "Grower/Finisher", perBird: "150–170 g", per500Day: "about 80 kg", per500Week: "about 560 kg", weight: "1.9–2.3 kg" },
 ];
+
+/** Cumulative feed per 500 birds (kg) and mid-range live weight (kg) at the end of each week. */
+const CURVE = [
+  { week: "Start", feed500: 0, weight: 0.04 },
+  { week: "1", feed500: 80, weight: 0.16 },
+  { week: "2", feed500: 245, weight: 0.45 },
+  { week: "3", feed500: 570, weight: 0.9 },
+  { week: "4", feed500: 1070, weight: 1.45 },
+  { week: "5", feed500: 1630, weight: 2.1 },
+];
+
+/** Running flock cost vs bird weight: chicks + vaccines on day 1, feed as eaten, other costs spread over 5 weeks. */
+export function costCurve(i: PlannerInputs) {
+  const upfront = i.chicks * (i.chickPrice + i.vaccinePerBird);
+  const weeklyOther = (i.utilities + i.labour + i.transport) / 5;
+  return CURVE.map((c, n) => ({
+    week: c.week,
+    weight: c.weight,
+    cost: Math.round(upfront + (c.feed500 * i.chicks / 500) * i.feedPrice + weeklyOther * n),
+  }));
+}

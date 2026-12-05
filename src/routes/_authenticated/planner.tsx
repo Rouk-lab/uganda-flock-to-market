@@ -4,7 +4,8 @@ import { PageHeader, StatCard } from "@/components/rouk/badges";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ugx } from "@/lib/poultry";
-import { FEED_KG_PER_BIRD, FEED_WEEKS, planFlock, type PlannerInputs } from "@/lib/planner";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { costCurve, FEED_KG_PER_BIRD, FEED_WEEKS, planFlock, type PlannerInputs } from "@/lib/planner";
 
 export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({ meta: [{ title: "Flock planner — Rouk Chicken" }, { name: "description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:title", content: "Flock planner — Rouk Chicken" }, { property: "og:description", content: "Feeding guide and profit calculator for broilers." }] }),
@@ -28,6 +29,7 @@ function Planner() {
   const [v, setV] = useState<PlannerInputs>({ chicks: 500, chickPrice: 1500, feedKg: 0, feedPrice: 1200, vaccinePerBird: 500, utilities: 300000, labour: 300000, transport: 100000, mortality: 5, wholesale: 12000, retail: 15000 });
   const feedKg = Math.round(v.chicks * FEED_KG_PER_BIRD);
   const r = planFlock({ ...v, feedKg, mortality: v.mortality / 100 });
+  const curve = costCurve({ ...v, feedKg, mortality: v.mortality / 100 });
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
   const rows: [string, number][] = [["Day-old chicks", r.chicks], [`Feed (${feedKg.toLocaleString()} kg)`, r.feed], ["Vaccines & medicine", r.vaccines], ["Heat, bedding, water, power", v.utilities], ["Labour", v.labour], ["Transport & other", v.transport]];
 
@@ -44,6 +46,21 @@ function Planner() {
           </table>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">Each bird eats about 3.26 kg in 5 weeks. 500 birds weigh roughly 950–1,150 kg live at selling time.</p>
+      </section>
+      <section>
+        <h2 className="mb-3 text-xl font-bold">Cost vs bird weight</h2>
+        <div className="h-72 rounded-xl border bg-card p-4" data-testid="cost-weight-chart">
+          <ResponsiveContainer width="100%" height="100%">
+            <LineChart data={curve} margin={{ top: 8, right: 16, bottom: 16, left: 8 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
+              <XAxis dataKey="weight" type="number" domain={[0, 2.2]} tickFormatter={(n: number) => `${n} kg`} label={{ value: "Average bird weight", position: "insideBottom", offset: -8 }} />
+              <YAxis tickFormatter={(n: number) => `${(n / 1_000_000).toFixed(1)}M`} width={48} />
+              <Tooltip formatter={(n: number) => [ugx(n), "Total spent so far"]} labelFormatter={(w: number) => { const p = curve.find((c) => c.weight === w); return p ? `Week ${p.week} · about ${w} kg` : `${w} kg`; }} />
+              <Line type="linear" dataKey="cost" stroke="#D32F2F" strokeWidth={3} dot={{ r: 5, fill: "#FFB300", stroke: "#D32F2F" }} />
+            </LineChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="mt-2 text-sm text-muted-foreground">Uses your numbers below: chicks and vaccines on day 1, feed as the birds eat it, other costs spread over the 5 weeks.</p>
       </section>
       <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="rounded-xl border bg-card p-4">
