@@ -4,7 +4,7 @@ import { PageHeader, StatCard } from "@/components/rouk/badges";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ugx } from "@/lib/poultry";
-import { costCurve, feedingGuide, FEED_KG_PER_BIRD, planFlock, type PlannerInputs } from "@/lib/planner";
+import { plannerEstimate, plannerNumber, type PlannerInputs } from "@/lib/planner";
 
 export const Route = createFileRoute("/_authenticated/planner")({
   head: () => ({ meta: [{ title: "Flock planner — Rouk Chicken" }, { name: "description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:title", content: "Flock planner — Rouk Chicken" }, { property: "og:description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
@@ -26,13 +26,10 @@ const FIELDS: { key: keyof PlannerInputs; label: string }[] = [
 
 function Planner() {
   const [v, setV] = useState<PlannerInputs>({ chicks: 500, chickPrice: 1500, feedKg: 0, feedPrice: 1200, vaccinePerBird: 500, utilities: 300000, labour: 300000, transport: 100000, mortality: 5, wholesale: 12000, retail: 15000 });
-  const feedKg = Math.round(v.chicks * FEED_KG_PER_BIRD);
-  const r = planFlock({ ...v, feedKg, mortality: v.mortality / 100 });
-  const curve = costCurve({ ...v, feedKg, mortality: v.mortality / 100 });
-  const guide = feedingGuide(v.chicks);
+  const { guide, feedKg, perBirdKg, results: r } = plannerEstimate({ ...v, mortality: v.mortality / 100 });
   const quantity = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
-  const rows: [string, number][] = [["Day-old chicks", r.chicks], [`Feed (${feedKg.toLocaleString()} kg)`, r.feed], ["Vaccines & medicine", r.vaccines], ["Heat, bedding, water, power", v.utilities], ["Labour", v.labour], ["Transport & other", v.transport]];
+  const rows: [string, number][] = [["Day-old chicks", r.chicks], [`Feed (${quantity(feedKg)} kg)`, r.feed], ["Vaccines & medicine", r.vaccines], ["Heat, bedding, water, power", v.utilities], ["Labour", v.labour], ["Transport & other", v.transport]];
 
   return (
     <div className="space-y-8">
@@ -42,18 +39,18 @@ function Planner() {
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
             <thead className="bg-muted text-left"><tr>{["Week", "Days", "Feed type", "Per bird / day", "Per day", "Per week", "Weight at end", "Total spent so far"].map((h) => <th key={h} className="p-3 font-semibold">{h}</th>)}</tr></thead>
-            <tbody className="divide-y">{guide.map((w, n) => <tr key={w.week}><td className="p-3 font-semibold">{w.week}</td><td className="p-3">{w.days}</td><td className="p-3">{w.type}</td><td className="p-3">{w.perBird}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.dailyKg)} kg`}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.weeklyKg)} kg`}</td><td className="p-3">{w.weight}</td><td className="p-3 whitespace-nowrap">{ugx(curve[n]?.cost ?? 0)}</td></tr>)}
+            <tbody className="divide-y">{guide.map((w) => <tr key={w.week}><td className="p-3 font-semibold">{w.week}</td><td className="p-3">{w.days}</td><td className="p-3">{w.type}</td><td className="p-3">{w.perBird}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.dailyKg)} kg`}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.weeklyKg)} kg`}</td><td className="p-3">{w.weight}</td><td className="p-3 whitespace-nowrap">{ugx(w.cost)}</td></tr>)}
               <tr className="font-semibold"><td className="p-3">Total</td><td className="p-3">35 days</td><td colSpan={3} /><td className="p-3 whitespace-nowrap">about {quantity(feedKg)} kg</td><td className="p-3">1.9–2.3 kg</td><td className="p-3 whitespace-nowrap">{ugx(r.total)}</td></tr></tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">Each bird eats about 3.26 kg in 5 weeks. {quantity(v.chicks)} birds weigh roughly {quantity(v.chicks * 1.9)}–{quantity(v.chicks * 2.3)} kg live at selling time, before deaths.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Each bird eats about {perBirdKg.toLocaleString(undefined, { maximumFractionDigits: 3 })} kg in 5 weeks, using the midpoint of each daily feed range. {quantity(v.chicks)} birds weigh roughly {quantity(v.chicks * 1.9)}–{quantity(v.chicks * 2.3)} kg live at selling time, before deaths.</p>
       </section>
       <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="rounded-xl border bg-card p-4">
           <h2 className="mb-3 text-xl font-bold">Your numbers</h2>
           <div className="space-y-3">{FIELDS.map((f) => (
             <div key={f.key}><Label htmlFor={f.key}>{f.label}</Label>
-              <Input id={f.key} type="number" min={0} value={v[f.key]} onChange={(e) => setV({ ...v, [f.key]: Number(e.target.value) })} /></div>
+              <Input id={f.key} type="number" min={0} value={v[f.key]} onChange={(e) => setV((previous) => ({ ...previous, [f.key]: plannerNumber(e.target.value) }))} /></div>
           ))}</div>
         </div>
         <div className="space-y-4">
