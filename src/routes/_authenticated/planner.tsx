@@ -5,10 +5,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ugx } from "@/lib/poultry";
 import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { costCurve, FEED_KG_PER_BIRD, FEED_WEEKS, planFlock, type PlannerInputs } from "@/lib/planner";
+import { costCurve, feedingGuide, FEED_KG_PER_BIRD, planFlock, type PlannerInputs } from "@/lib/planner";
 
 export const Route = createFileRoute("/_authenticated/planner")({
-  head: () => ({ meta: [{ title: "Flock planner — Rouk Chicken" }, { name: "description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:title", content: "Flock planner — Rouk Chicken" }, { property: "og:description", content: "Feeding guide and profit calculator for broilers." }] }),
+  head: () => ({ meta: [{ title: "Flock planner — Rouk Chicken" }, { name: "description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:title", content: "Flock planner — Rouk Chicken" }, { property: "og:description", content: "Feeding guide and profit calculator for broilers." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Planner,
 });
 
@@ -30,6 +30,8 @@ function Planner() {
   const feedKg = Math.round(v.chicks * FEED_KG_PER_BIRD);
   const r = planFlock({ ...v, feedKg, mortality: v.mortality / 100 });
   const curve = costCurve({ ...v, feedKg, mortality: v.mortality / 100 });
+  const guide = feedingGuide(v.chicks);
+  const quantity = (n: number) => n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
   const rows: [string, number][] = [["Day-old chicks", r.chicks], [`Feed (${feedKg.toLocaleString()} kg)`, r.feed], ["Vaccines & medicine", r.vaccines], ["Heat, bedding, water, power", v.utilities], ["Labour", v.labour], ["Transport & other", v.transport]];
 
@@ -37,15 +39,15 @@ function Planner() {
     <div className="space-y-8">
       <PageHeader title="Flock planner" sub="5-week broiler feeding guide and profit calculator." />
       <section>
-        <h2 className="mb-3 text-xl font-bold">Feeding guide (per 500 birds)</h2>
+        <h2 className="mb-3 text-xl font-bold">Feeding guide ({quantity(v.chicks)} birds)</h2>
         <div className="overflow-x-auto rounded-xl border bg-card">
           <table className="w-full text-sm">
-            <thead className="bg-muted text-left"><tr>{["Week", "Days", "Feed type", "Per bird / day", "Per day", "Per week", "Weight at end"].map((h) => <th key={h} className="p-3 font-semibold">{h}</th>)}</tr></thead>
-            <tbody className="divide-y">{FEED_WEEKS.map((w) => <tr key={w.week}><td className="p-3 font-semibold">{w.week}</td><td className="p-3">{w.days}</td><td className="p-3">{w.type}</td><td className="p-3">{w.perBird}</td><td className="p-3">{w.per500Day}</td><td className="p-3">{w.per500Week}</td><td className="p-3">{w.weight}</td></tr>)}
-              <tr className="font-semibold"><td className="p-3">Total</td><td className="p-3">35 days</td><td colSpan={3} /><td className="p-3">about 1,630 kg</td><td className="p-3">1.9–2.3 kg</td></tr></tbody>
+            <thead className="bg-muted text-left"><tr>{["Week", "Days", "Feed type", "Per bird / day", "Per day", "Per week", "Weight at end", "Total spent so far"].map((h) => <th key={h} className="p-3 font-semibold">{h}</th>)}</tr></thead>
+            <tbody className="divide-y">{guide.map((w, n) => <tr key={w.week}><td className="p-3 font-semibold">{w.week}</td><td className="p-3">{w.days}</td><td className="p-3">{w.type}</td><td className="p-3">{w.perBird}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.dailyKg)} kg`}</td><td className="p-3 whitespace-nowrap">{w.week === "Start" ? "—" : `about ${quantity(w.weeklyKg)} kg`}</td><td className="p-3">{w.weight}</td><td className="p-3 whitespace-nowrap">{ugx(curve[n]?.cost ?? 0)}</td></tr>)}
+              <tr className="font-semibold"><td className="p-3">Total</td><td className="p-3">35 days</td><td colSpan={3} /><td className="p-3 whitespace-nowrap">about {quantity(feedKg)} kg</td><td className="p-3">1.9–2.3 kg</td><td className="p-3 whitespace-nowrap">{ugx(r.total)}</td></tr></tbody>
           </table>
         </div>
-        <p className="mt-2 text-sm text-muted-foreground">Each bird eats about 3.26 kg in 5 weeks. 500 birds weigh roughly 950–1,150 kg live at selling time.</p>
+        <p className="mt-2 text-sm text-muted-foreground">Each bird eats about 3.26 kg in 5 weeks. {quantity(v.chicks)} birds weigh roughly {quantity(v.chicks * 1.9)}–{quantity(v.chicks * 2.3)} kg live at selling time, before deaths.</p>
       </section>
       <section>
         <h2 className="mb-3 text-xl font-bold">Cost vs bird weight</h2>
@@ -56,7 +58,7 @@ function Planner() {
               <XAxis dataKey="weight" type="number" domain={[0, 2.2]} tickFormatter={(n: number) => `${n} kg`} label={{ value: "Average bird weight", position: "insideBottom", offset: -8 }} />
               <YAxis tickFormatter={(n: number) => `${(n / 1_000_000).toFixed(1)}M`} width={48} />
               <Tooltip formatter={(n: number) => [ugx(n), "Total spent so far"]} labelFormatter={(w: number) => { const p = curve.find((c) => c.weight === w); return p ? `Week ${p.week} · about ${w} kg` : `${w} kg`; }} />
-              <Line type="linear" dataKey="cost" stroke="#D32F2F" strokeWidth={3} dot={{ r: 5, fill: "#FFB300", stroke: "#D32F2F" }} />
+              <Line type="linear" dataKey="cost" stroke="var(--primary)" strokeWidth={3} dot={{ r: 5, fill: "var(--accent)", stroke: "var(--primary)" }} />
             </LineChart>
           </ResponsiveContainer>
         </div>

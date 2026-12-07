@@ -30,6 +30,17 @@ export const FEED_WEEKS = [
   { week: "5", days: "29–35", type: "Grower/Finisher", perBird: "150–170 g", per500Day: "about 80 kg", per500Week: "about 560 kg", weight: "1.9–2.3 kg" },
 ];
 
+/** Scale the original approximate 500-bird feeding schedule to the planned flock. */
+export function feedingGuide(chicks: number) {
+  const dailyKg = [0, 11, 23, 46, 71, 80];
+  const weeklyKg = [0, 80, 165, 325, 500, 560];
+  return FEED_WEEKS.map((week, n) => ({
+    ...week,
+    dailyKg: (dailyKg[n] ?? 0) * chicks / 500,
+    weeklyKg: (weeklyKg[n] ?? 0) * chicks / 500,
+  }));
+}
+
 /** Cumulative feed per 500 birds (kg) and mid-range live weight (kg) at the end of each week. */
 const CURVE = [
   { week: "Start", feed500: 0, weight: 0.04 },
