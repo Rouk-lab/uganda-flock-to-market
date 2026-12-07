@@ -4,7 +4,6 @@ import { PageHeader, StatCard } from "@/components/rouk/badges";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { ugx } from "@/lib/poultry";
-import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { costCurve, feedingGuide, FEED_KG_PER_BIRD, planFlock, type PlannerInputs } from "@/lib/planner";
 
 export const Route = createFileRoute("/_authenticated/planner")({
@@ -48,21 +47,6 @@ function Planner() {
           </table>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">Each bird eats about 3.26 kg in 5 weeks. {quantity(v.chicks)} birds weigh roughly {quantity(v.chicks * 1.9)}–{quantity(v.chicks * 2.3)} kg live at selling time, before deaths.</p>
-      </section>
-      <section>
-        <h2 className="mb-3 text-xl font-bold">Cost vs bird weight</h2>
-        <div className="h-72 rounded-xl border bg-card p-4" data-testid="cost-weight-chart">
-          <ResponsiveContainer width="100%" height="100%">
-            <LineChart data={curve} margin={{ top: 8, right: 16, bottom: 16, left: 8 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" />
-              <XAxis dataKey="weight" type="number" domain={[0, 2.2]} tickFormatter={(n: number) => `${n} kg`} label={{ value: "Average bird weight", position: "insideBottom", offset: -8 }} />
-              <YAxis tickFormatter={(n: number) => `${(n / 1_000_000).toFixed(1)}M`} width={48} />
-              <Tooltip formatter={(n: number) => [ugx(n), "Total spent so far"]} labelFormatter={(w: number) => { const p = curve.find((c) => c.weight === w); return p ? `Week ${p.week} · about ${w} kg` : `${w} kg`; }} />
-              <Line type="linear" dataKey="cost" stroke="var(--primary)" strokeWidth={3} dot={{ r: 5, fill: "var(--accent)", stroke: "var(--primary)" }} />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-        <p className="mt-2 text-sm text-muted-foreground">Uses your numbers below: chicks and vaccines on day 1, feed as the birds eat it, other costs spread over the 5 weeks.</p>
       </section>
       <section className="grid gap-6 lg:grid-cols-[320px_1fr]">
         <div className="rounded-xl border bg-card p-4">
