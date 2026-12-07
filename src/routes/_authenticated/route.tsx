@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Bird, Calculator, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
 import logoAsset from "@/assets/rouk-logo.png.asset.json";
 import { SLOGAN } from "@/lib/brand";
+import { accountMenu } from "@/lib/account-menu";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -26,10 +27,12 @@ const NAV: { to: "/farm" | "/planner" | "/vet" | "/admin" | "/market" | "/profil
 
 function Shell() {
   const { data: me } = useMe();
-  const buyerOnly = !!me && me.has("buyer") && !me.has("admin");
-  const items = NAV.filter((n) =>
-    buyerOnly ? n.to === "/market" || n.to === "/profile" : !n.roles || (me && me.has(...n.roles)),
-  );
+  const menu = accountMenu(me?.roles ?? []);
+  const items = NAV.filter((n) => {
+    if (menu === "buyer") return n.to === "/market" || n.to === "/profile";
+    if (menu === "farmer") return n.to === "/farm" || n.to === "/planner" || n.to === "/profile";
+    return !n.roles || (me && me.has(...n.roles));
+  });
   return (
     <div className="min-h-screen bg-background md:grid md:grid-cols-[240px_1fr]">
       <aside className="bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen">

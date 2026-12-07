@@ -32,6 +32,7 @@ use the editor.
 - AI calls go through src/lib/ai/gateway.server.ts (Lovable AI Gateway, Responses API) and are invoked only from createServerFn handlers in src/lib/ai.functions.ts or the authenticated scheduled briefing route — keeps the key server-side.
 - Money/settlement, voucher redemption and anomaly flags live in Postgres functions/triggers; src/lib/poultry.ts mirrors them for UI estimates and tests.
 - Roles live in public.user_roles; signup may only self-assign farmer or buyer, the first account becomes admin.
+- Menu selection and dashboard landing share src/lib/account-menu.ts; this is presentation only, not authorization — keeps farmer/buyer menus consistent while database policies enforce access.
 - Loan interest (flat 2% per cycle) is applied in settle_market_order; LOAN_INTEREST_RATE in src/lib/poultry.ts must match it.
 - Case assignment: admins/field officers pick a vet via public.list_vets() (staff-only RPC) on the Vet triage page; vets keep the assigned vet when prescribing.
 - Flock planner page (/planner) mirrors broiler_profit_calculator.xlsx via src/lib/planner.ts; scale feeding quantities with feedingGuide and reuse costCurve for table and chart expenses — keeps the math testable and synchronized.
