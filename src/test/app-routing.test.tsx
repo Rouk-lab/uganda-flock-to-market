@@ -22,4 +22,12 @@ describe("App routing", () => {
 
     expect(matches.at(-1)?.routeId).toBe("/reset-password");
   });
+
+  it("matches the supply ordering page", () => {
+    const router = createRouter({ routeTree, context: { queryClient: new QueryClient() } });
+
+    const matches = router.matchRoutes("/orders");
+
+    expect(matches.at(-1)?.routeId).toBe("/_authenticated/orders");
+  });
 });

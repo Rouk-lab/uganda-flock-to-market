@@ -2,7 +2,7 @@ import { createFileRoute, Link, Outlet, redirect } from "@tanstack/react-router"
 import { supabase } from "@/integrations/supabase/client";
 import { useMe, type Role } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Bird, Calculator, LogOut, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
+import { Bird, Calculator, LogOut, PackagePlus, ShieldCheck, Stethoscope, Store, User } from "lucide-react";
 import logoAsset from "@/assets/rouk-logo.png.asset.json";
 import { SLOGAN } from "@/lib/brand";
 import { accountMenu } from "@/lib/account-menu";
@@ -16,9 +16,10 @@ export const Route = createFileRoute("/_authenticated")({
   component: Shell,
 });
 
-const NAV: { to: "/farm" | "/planner" | "/vet" | "/admin" | "/market" | "/profile"; label: string; icon: typeof Bird; roles: Role[] | null }[] = [
+const NAV: { to: "/farm" | "/planner" | "/orders" | "/vet" | "/admin" | "/market" | "/profile"; label: string; icon: typeof Bird; roles: Role[] | null }[] = [
   { to: "/farm", label: "My farm", icon: Bird, roles: ["farmer"] },
   { to: "/planner", label: "Flock planner", icon: Calculator, roles: ["farmer", "admin", "field_officer"] },
+  { to: "/orders", label: "Orders", icon: PackagePlus, roles: ["farmer", "buyer", "admin", "field_officer"] },
   { to: "/vet", label: "Vet triage", icon: Stethoscope, roles: ["vet", "admin", "field_officer"] },
   { to: "/admin", label: "Operations", icon: ShieldCheck, roles: ["admin", "field_officer"] },
   { to: "/market", label: "Market", icon: Store, roles: ["buyer", "admin"] },
@@ -29,8 +30,8 @@ function Shell() {
   const { data: me } = useMe();
   const menu = accountMenu(me?.roles ?? []);
   const items = NAV.filter((n) => {
-    if (menu === "buyer") return n.to === "/market" || n.to === "/profile";
-    if (menu === "farmer") return n.to === "/farm" || n.to === "/planner" || n.to === "/profile";
+    if (menu === "buyer") return n.to === "/market" || n.to === "/orders" || n.to === "/profile";
+    if (menu === "farmer") return n.to === "/farm" || n.to === "/planner" || n.to === "/orders" || n.to === "/profile";
     return !n.roles || (me && me.has(...n.roles));
   });
   return (

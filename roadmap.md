@@ -8,3 +8,4 @@
 - [x] Chick price UGX 1,500 + 2% loan interest
 - [ ] Real feed and vaccine prices — waiting on user's figures
 - [x] Flock planner: updating feeding guide and calculator; diagonal chart removed at owner's request
+- [x] Supply ordering tab for farmers and buyers, with Operations progress updates

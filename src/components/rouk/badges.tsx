@@ -21,6 +21,11 @@ const tone: Record<string, string> = {
   PAID: "bg-success/15 text-success",
   MORTALITY_SPIKE: "bg-destructive/15 text-destructive",
   FEED_DROP: "bg-warning/20 text-warning-foreground",
+  SUBMITTED: "bg-accent text-accent-foreground",
+  CONFIRMED: "bg-accent text-accent-foreground",
+  READY: "bg-success/15 text-success",
+  COMPLETED: "bg-success/15 text-success",
+  CANCELLED: "bg-muted text-muted-foreground",
 };
 
 export function Pill({ value, className }: { value: string; className?: string }) {

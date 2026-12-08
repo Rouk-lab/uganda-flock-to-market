@@ -432,6 +432,55 @@ export type Database = {
         }
         Relationships: []
       }
+      supply_orders: {
+        Row: {
+          created_at: string
+          delivery_location: string
+          id: string
+          item_description: string
+          item_type: string
+          notes: string | null
+          order_code: string
+          preferred_date: string | null
+          quantity: number
+          requester_id: string
+          status: string
+          unit: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          delivery_location: string
+          id?: string
+          item_description: string
+          item_type: string
+          notes?: string | null
+          order_code?: string
+          preferred_date?: string | null
+          quantity: number
+          requester_id: string
+          status?: string
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          delivery_location?: string
+          id?: string
+          item_description?: string
+          item_type?: string
+          notes?: string | null
+          order_code?: string
+          preferred_date?: string | null
+          quantity?: number
+          requester_id?: string
+          status?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           id: string
